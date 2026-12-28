@@ -1,0 +1,1355 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0A0B0F">
+<title>كروت — مراجعة بالتكرار المتباعد</title>
+<style>
+:root{
+  --bg:#08090C;
+  --bg-glow:#12101f;
+  --surface:#13161D;
+  --surface2:#1A1E27;
+  --surface3:#222734;
+  --line:rgba(255,255,255,.075);
+  --line2:rgba(255,255,255,.12);
+  --text:#F2F4F9;
+  --muted:#8A93A6;
+  --muted2:#5F6779;
+  --accent:#7C5CFF;
+  --accent-soft:rgba(124,92,255,.16);
+  --again:#F2707A;
+  --hard:#F2B45C;
+  --good:#8B7BFF;
+  --easy:#3FD3A6;
+  --r:22px;
+  --fs:1;
+  --pad:20px;
+  --tap:56px;
+  --ease:cubic-bezier(.22,.8,.24,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Geeza Pro","Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic","Cairo",Tahoma,Arial,sans-serif;
+  font-size:calc(16px * var(--fs));
+  line-height:1.55;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body::before{
+  content:"";position:fixed;inset:-20% -20% auto -20%;height:70vh;pointer-events:none;z-index:0;
+  background:radial-gradient(60% 60% at 70% 0%,rgba(124,92,255,.20),transparent 70%),
+             radial-gradient(50% 50% at 10% 10%,rgba(63,211,166,.07),transparent 70%);
+  filter:blur(10px);
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+::selection{background:rgba(124,92,255,.35)}
+
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+.screen{display:none;flex-direction:column;height:100%;min-height:0}
+.screen.on{display:flex;animation:in .28s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:calc(env(safe-area-inset-top) + 18px) var(--pad) 10px;
+  flex:0 0 auto;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{
+  width:44px;height:44px;border-radius:14px;flex:0 0 auto;
+  display:grid;place-items:center;font-size:1.25rem;font-weight:800;
+  background:linear-gradient(150deg,var(--accent),#4B2FD6);
+  box-shadow:0 8px 24px -8px rgba(124,92,255,.7);
+}
+.brand h1{font-size:1.15rem;font-weight:800;letter-spacing:-.2px}
+.brand p{font-size:.72rem;color:var(--muted);margin-top:-2px}
+.top-actions{display:flex;gap:8px;flex:0 0 auto}
+.icon-btn{
+  width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+  background:var(--surface);border:1px solid var(--line);color:var(--muted);
+  transition:transform .15s var(--ease),background .2s;
+}
+.icon-btn:active{transform:scale(.94);background:var(--surface2)}
+.icon-btn svg{width:20px;height:20px}
+
+/* ---------- scroll body ---------- */
+.body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:0 var(--pad) calc(env(safe-area-inset-bottom) + 112px)}
+.body::-webkit-scrollbar{width:0}
+
+/* ---------- today card ---------- */
+.today{
+  margin-top:6px;padding:18px;border-radius:var(--r);position:relative;overflow:hidden;
+  background:linear-gradient(160deg,var(--surface2),var(--surface));
+  border:1px solid var(--line);
+}
+.today .row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.today .num{font-size:2.6rem;font-weight:800;line-height:1;letter-spacing:-1.5px}
+.today .lbl{font-size:.82rem;color:var(--muted);margin-bottom:2px}
+.today .sub{font-size:.75rem;color:var(--muted2);margin-top:8px}
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#A78BFA);transition:width .5s var(--ease)}
+.today .cta{
+  margin-top:16px;width:100%;height:var(--tap);border-radius:16px;font-weight:700;font-size:1rem;
+  background:linear-gradient(150deg,var(--accent),#5B3FE8);color:#fff;
+  box-shadow:0 12px 28px -14px rgba(124,92,255,.9);display:grid;place-items:center;
+  transition:transform .15s var(--ease);
+}
+.today .cta:active{transform:scale(.98)}
+.today .cta[disabled]{opacity:.45;box-shadow:none}
+
+/* ---------- section head ---------- */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:26px 2px 12px}
+.section-head h2{font-size:.95rem;font-weight:700}
+.section-head span{font-size:.75rem;color:var(--muted2)}
+
+/* ---------- deck list ---------- */
+.deck-list{display:flex;flex-direction:column;gap:10px}
+.deck{
+  display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;
+  background:var(--surface);border:1px solid var(--line);text-align:right;width:100%;
+  transition:transform .15s var(--ease),background .2s;
+}
+.deck:active{transform:scale(.985);background:var(--surface2)}
+.deck .dot{width:6px;height:38px;border-radius:99px;background:var(--accent);flex:0 0 auto;opacity:.9}
+.deck .info{flex:1 1 auto;min-width:0}
+.deck .name{font-weight:700;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deck .meta{font-size:.75rem;color:var(--muted);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.deck .meta b{color:var(--text);font-weight:700}
+.deck .badge{
+  flex:0 0 auto;min-width:38px;height:38px;padding:0 10px;border-radius:12px;display:grid;place-items:center;
+  font-weight:800;font-size:.9rem;background:var(--accent-soft);color:#C9BCFF;border:1px solid rgba(124,92,255,.25);
+}
+.deck .badge.zero{background:rgba(255,255,255,.05);color:var(--muted2);border-color:var(--line)}
+
+.empty{
+  text-align:center;padding:44px 20px;border-radius:var(--r);border:1px dashed var(--line2);color:var(--muted);
+}
+.empty .big{font-size:2rem;margin-bottom:10px;opacity:.7}
+.empty p{font-size:.85rem;line-height:1.7}
+
+/* ---------- fab ---------- */
+.fab{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom) + 22px);
+  height:58px;padding:0 26px;border-radius:99px;display:flex;align-items:center;gap:8px;
+  font-weight:800;font-size:.95rem;color:#fff;
+  background:linear-gradient(150deg,var(--accent),#5B3FE8);
+  box-shadow:0 16px 34px -14px rgba(124,92,255,.95),0 0 0 1px rgba(255,255,255,.06) inset;
+  z-index:30;transition:transform .15s var(--ease);
+}
+.fab:active{transform:translateX(-50%) scale(.96)}
+.fab svg{width:18px;height:18px}
+
+/* ---------- sheets ---------- */
+.scrim{position:fixed;inset:0;background:rgba(4,5,8,.66);backdrop-filter:blur(6px);opacity:0;pointer-events:none;
+  transition:opacity .22s var(--ease);z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;inset-inline:0;bottom:0;z-index:50;
+  background:linear-gradient(180deg,var(--surface2),var(--surface));
+  border-radius:26px 26px 0 0;border-top:1px solid var(--line2);
+  padding:10px var(--pad) calc(env(safe-area-inset-bottom) + 22px);
+  transform:translateY(105%);transition:transform .3s var(--ease);
+  max-height:88%;overflow-y:auto;
+}
+.sheet.on{transform:none}
+.grip{width:42px;height:4px;border-radius:99px;background:rgba(255,255,255,.18);margin:0 auto 16px}
+.sheet h3{font-size:1.05rem;font-weight:800;margin-bottom:14px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:7px}
+.input,.area{
+  width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:16px;
+  padding:14px 16px;font-size:1rem;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.input:focus,.area:focus{border-color:rgba(124,92,255,.65);box-shadow:0 0 0 4px rgba(124,92,255,.13)}
+.area{resize:none;min-height:104px;line-height:1.6}
+.btn{
+  width:100%;height:var(--tap);border-radius:16px;font-weight:700;font-size:1rem;display:grid;place-items:center;
+  background:var(--surface3);border:1px solid var(--line);transition:transform .15s var(--ease),background .2s;
+}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:linear-gradient(150deg,var(--accent),#5B3FE8);border-color:transparent;color:#fff;
+  box-shadow:0 12px 26px -16px rgba(124,92,255,.9)}
+.btn.danger{background:rgba(242,112,122,.12);border-color:rgba(242,112,122,.3);color:#FFB3B8}
+.btn.ghost{background:transparent}
+.btn-row{display:flex;gap:10px;margin-top:6px}
+.btn-row .btn{flex:1 1 0}
+
+/* ---------- deck detail ---------- */
+.sub-bar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 16px) var(--pad) 6px}
+.nav-back{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line)}
+.nav-back svg{width:20px;height:20px}
+.sub-bar .title{flex:1 1 auto;min-width:0}
+.sub-bar .title h2{font-size:1.05rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub-bar .title p{font-size:.72rem;color:var(--muted);margin-top:-1px}
+.hero{
+  padding:20px;border-radius:var(--r);background:linear-gradient(160deg,var(--surface2),var(--surface));
+  border:1px solid var(--line);margin-top:12px;
+}
+.hero .nums{display:flex;gap:22px}
+.hero .nums div{display:flex;flex-direction:column}
+.hero .nums b{font-size:1.7rem;font-weight:800;line-height:1.1;letter-spacing:-.5px}
+.hero .nums span{font-size:.72rem;color:var(--muted);margin-top:2px}
+.hero .cta{
+  width:100%;margin-top:16px;height:var(--tap);border-radius:16px;font-weight:800;display:grid;place-items:center;
+  background:linear-gradient(150deg,var(--accent),#5B3FE8);color:#fff;box-shadow:0 12px 28px -16px rgba(124,92,255,.9);
+  transition:transform .15s var(--ease);
+}
+.hero .cta:active{transform:scale(.985)}
+.hero .cta[disabled]{opacity:.4;box-shadow:none}
+.hero .cta small{font-weight:600;font-size:.72rem;opacity:.8;display:block;margin-top:-2px}
+.mini-row{display:flex;gap:10px;margin-top:10px}
+.mini-row .btn{height:50px;font-size:.88rem}
+
+.card-list{display:flex;flex-direction:column;gap:8px}
+.crow{
+  display:flex;align-items:center;gap:12px;padding:14px 14px;border-radius:16px;
+  background:var(--surface);border:1px solid var(--line);width:100%;text-align:right;
+  transition:background .18s;
+}
+.crow:active{background:var(--surface2)}
+.crow .t{flex:1 1 auto;min-width:0}
+.crow .f{font-weight:600;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .b{font-size:.76rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.crow .st{font-size:.66rem;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.05);color:var(--muted2);flex:0 0 auto}
+.crow .st.due{background:rgba(242,180,92,.13);color:#F5C983}
+.crow .st.new{background:var(--accent-soft);color:#C9BCFF}
+.crow .del{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--muted2);flex:0 0 auto}
+.crow .del svg{width:16px;height:16px}
+
+/* ---------- add screen ---------- */
+.seg{display:flex;padding:4px;border-radius:14px;background:var(--surface);border:1px solid var(--line);margin-top:14px}
+.seg button{flex:1 1 0;height:42px;border-radius:11px;font-size:.85rem;font-weight:700;color:var(--muted);transition:.2s}
+.seg button.on{background:var(--surface3);color:var(--text);box-shadow:0 4px 14px -8px #000}
+.add-wrap{padding:0 var(--pad) calc(env(safe-area-inset-bottom) + 20px)}
+.lbl-row{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 8px}
+.lbl-row span{font-size:.78rem;color:var(--muted);font-weight:600}
+.lbl-row .count{font-size:.72rem;color:var(--muted2)}
+.big-area{
+  width:100%;background:var(--surface);border:1px solid var(--line2);border-radius:18px;padding:16px;
+  font-size:1.05rem;line-height:1.6;color:var(--text);outline:none;resize:none;min-height:112px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.big-area:focus{border-color:rgba(124,92,255,.65);box-shadow:0 0 0 4px rgba(124,92,255,.13)}
+.big-area::placeholder{color:var(--muted2)}
+.hint-toggle{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted);margin-top:12px;padding:6px 2px}
+.hint-toggle svg{width:15px;height:15px}
+.add-actions{margin-top:20px;display:flex;flex-direction:column;gap:10px}
+.paste-help{font-size:.76rem;color:var(--muted);line-height:1.8;margin-top:10px;
+  background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.paste-help code{background:rgba(124,92,255,.16);color:#C9BCFF;padding:1px 6px;border-radius:6px;font-size:.75rem}
+.preview{margin-top:12px;font-size:.8rem;color:var(--easy)}
+
+/* ---------- review ---------- */
+#scrReview{background:var(--bg)}
+.rev-top{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 16px) var(--pad) 0;flex:0 0 auto}
+.rev-top .pbar{flex:1 1 auto;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.rev-top .pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#A78BFA);transition:width .4s var(--ease)}
+.rev-top .cnt{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto;min-width:52px;text-align:left}
+.rev-top .x{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line)}
+.rev-top .x svg{width:16px;height:16px}
+.card-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:16px var(--pad);perspective:1400px}
+.flash{
+  position:relative;width:100%;flex:0 0 auto;max-height:100%;
+  border-radius:26px;cursor:pointer;transform-style:preserve-3d;
+  transition:transform .5s var(--ease);
+}
+.flash.flipped{transform:rotateY(180deg)}
+.face{
+  border-radius:26px;padding:30px 24px;min-height:min(50vh,380px);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;gap:12px;
+  background:linear-gradient(165deg,var(--surface2),var(--surface));
+  border:1px solid var(--line2);box-shadow:0 30px 60px -30px #000;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  overflow-y:auto;
+}
+.face.back{position:absolute;inset:0;transform:rotateY(180deg);background:linear-gradient(165deg,#1D1A33,#141320);border-color:rgba(124,92,255,.28)}
+.face .tag{font-size:.68rem;letter-spacing:.5px;color:var(--muted2);font-weight:700}
+.face .txt{font-size:1.45rem;font-weight:700;line-height:1.5;word-break:break-word}
+.face.back .txt{font-size:1.35rem;font-weight:600}
+.face .tap-hint{font-size:.72rem;color:var(--muted2);margin-top:6px}
+.hint-pill{
+  display:inline-flex;align-items:center;gap:6px;font-size:.75rem;color:#D9CFFF;background:rgba(124,92,255,.14);
+  border:1px solid rgba(124,92,255,.25);padding:7px 12px;border-radius:99px;
+}
+.hint-pill svg{width:14px;height:14px}
+.grades{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 var(--pad) calc(env(safe-area-inset-bottom) + 16px);flex:0 0 auto}
+.grade{
+  border-radius:18px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:1px;
+  border:1px solid var(--line2);background:var(--surface);transition:transform .14s var(--ease),background .2s;
+}
+.grade:active{transform:scale(.96)}
+.grade b{font-size:.95rem;font-weight:800}
+.grade span{font-size:.68rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.grade.g0{border-color:rgba(242,112,122,.35);background:rgba(242,112,122,.1);color:#FFB3B8}
+.grade.g3{border-color:rgba(242,180,92,.32);background:rgba(242,180,92,.1);color:#F5C983}
+.grade.g4{border-color:rgba(124,92,255,.4);background:rgba(124,92,255,.13);color:#CFC4FF}
+.grade.g5{border-color:rgba(63,211,166,.32);background:rgba(63,211,166,.1);color:#8FEBD3}
+.grade:disabled{opacity:.35}
+.rev-hint{flex:0 0 auto;display:flex;justify-content:center;padding-bottom:10px}
+
+/* ---------- done ---------- */
+.done-wrap{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px var(--pad) calc(env(safe-area-inset-bottom) + 24px);text-align:center}
+.done-ring{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;margin-bottom:8px;
+  background:radial-gradient(circle at 50% 30%,rgba(63,211,166,.28),rgba(63,211,166,.06));
+  border:1px solid rgba(63,211,166,.35)}
+.done-ring svg{width:48px;height:48px;color:#8FEBD3}
+.done-wrap h2{font-size:1.5rem;font-weight:800;letter-spacing:-.4px}
+.done-wrap p{font-size:.88rem;color:var(--muted);max-width:280px;line-height:1.7}
+.done-stats{display:flex;gap:12px;margin:18px 0 6px;width:100%}
+.done-stats div{flex:1 1 0;padding:14px 10px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.done-stats b{display:block;font-size:1.4rem;font-weight:800;letter-spacing:-.5px}
+.done-stats span{font-size:.7rem;color:var(--muted)}
+.done-wrap .btn{margin-top:8px}
+.done-wrap .actions{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:10px}
+
+/* ---------- stats ---------- */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.stat b{display:block;font-size:1.6rem;font-weight:800;letter-spacing:-.6px;line-height:1.2}
+.stat span{font-size:.72rem;color:var(--muted)}
+.stat.wide{grid-column:1 / -1}
+.strip{display:flex;align-items:flex-end;gap:5px;height:66px;margin-top:14px}
+.strip .col{flex:1 1 0;height:100%;border-radius:7px;background:rgba(255,255,255,.035);display:flex;align-items:flex-end;overflow:hidden}
+.strip .col i{display:block;width:100%;border-radius:7px;background:rgba(124,92,255,.45)}
+.strip .col.today i{background:linear-gradient(180deg,#A78BFA,var(--accent))}
+.strip-lbl{display:flex;justify-content:space-between;font-size:.66rem;color:var(--muted2);margin-top:6px}
+.drow{padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);margin-bottom:8px}
+.drow .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.drow .n{font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drow .p{font-weight:800;font-size:.95rem;color:#CFC4FF;font-variant-numeric:tabular-nums}
+.drow .bar{margin-top:10px;height:5px}
+.drow .bar i{background:linear-gradient(90deg,var(--easy),#2AB58C)}
+.drow .m{font-size:.7rem;color:var(--muted);margin-top:8px;display:flex;gap:12px}
+
+/* ---------- misc ---------- */
+.toast{
+  position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-12px);
+  background:#232A38;color:#fff;font-size:.82rem;font-weight:600;padding:12px 18px;border-radius:14px;
+  border:1px solid var(--line2);box-shadow:0 18px 40px -18px #000;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .25s var(--ease);z-index:80;max-width:88vw;text-align:center;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sheet .opt{display:flex;align-items:center;justify-content:space-between;padding:14px 2px;border-bottom:1px solid var(--line)}
+.sheet .opt:last-child{border-bottom:0}
+.sheet .opt .lbl{font-size:.9rem;font-weight:600}
+.sheet .opt .desc{font-size:.72rem;color:var(--muted);margin-top:2px}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper button{width:38px;height:38px;border-radius:12px;background:var(--surface3);border:1px solid var(--line2);font-size:1.1rem;font-weight:700;display:grid;place-items:center}
+.stepper b{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+.size-btns{display:flex;gap:6px}
+.size-btns button{width:38px;height:38px;border-radius:12px;background:var(--surface3);border:1px solid var(--line);font-weight:700;color:var(--muted)}
+.size-btns button.on{border-color:rgba(124,92,255,.5);color:#fff;background:var(--accent-soft)}
+.credit{font-size:.72rem;color:var(--muted2);text-align:center;padding:18px 0 4px;line-height:1.8}
+@media (min-width:620px){
+  body{display:grid;place-items:center;background:#05060A}
+  #app{width:430px;height:min(920px,100vh);border-radius:34px;overflow:hidden;border:1px solid var(--line);
+    box-shadow:0 40px 120px -40px #000;background:var(--bg)}
+  .sheet{inset-inline:auto;left:50%;transform:translate(-50%,105%);width:430px;border-radius:26px}
+  .sheet.on{transform:translate(-50%,0)}
+  .scrim{max-width:430px;margin:0 auto}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= HOME ================= -->
+  <section class="screen on" id="scrHome">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">ك</div>
+        <div>
+          <h1>كروت</h1>
+          <p>مراجعة بالتكرار المتباعد</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnStats" aria-label="الإحصائيات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        </button>
+        <button class="icon-btn" id="btnSettings" aria-label="الإعدادات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 8.9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.1A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.1a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="body">
+      <div class="today">
+        <div class="row">
+          <div>
+            <div class="num" id="todayNum">0</div>
+            <div class="lbl">باقي النهاردة</div>
+          </div>
+          <div class="sub" id="todaySub">لسه مفيش كروت</div>
+        </div>
+        <div class="bar"><i id="todayBar" style="width:0%"></i></div>
+        <button class="cta" id="btnReviewAll" disabled>ابدأ المراجعة</button>
+      </div>
+      <div class="section-head"><h2>المجموعات</h2><span id="deckMeta"></span></div>
+      <div class="deck-list" id="deckList"></div>
+    </div>
+    <button class="fab" id="btnNewDeck">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      مجموعة جديدة
+    </button>
+  </section>
+
+  <!-- ================= DECK ================= -->
+  <section class="screen" id="scrDeck">
+    <div class="sub-bar">
+      <button class="nav-back" id="deckBack" aria-label="رجوع">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <div class="title"><h2 id="deckTitle">—</h2><p id="deckSubtitle"></p></div>
+      <button class="icon-btn" id="deckMenu" aria-label="خيارات">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
+      </button>
+    </div>
+    <div class="body">
+      <div class="hero">
+        <div class="nums">
+          <div><b id="dDue">0</b><span>مستحق</span></div>
+          <div><b id="dNew">0</b><span>جديد</span></div>
+          <div><b id="dTotal">0</b><span>كارت</span></div>
+        </div>
+        <button class="cta" id="dStart"><span id="dStartLabel">ابدأ المراجعة</span><small id="dStartSub"></small></button>
+        <div class="mini-row">
+          <button class="btn" id="dAdd">إضافة كروت</button>
+          <button class="btn" id="dStats">الإحصائيات</button>
+        </div>
+      </div>
+      <div class="section-head"><h2>الكروت</h2><span id="dCardCount"></span></div>
+      <div class="card-list" id="cardList"></div>
+    </div>
+  </section>
+
+  <!-- ================= ADD ================= -->
+  <section class="screen" id="scrAdd">
+    <div class="sub-bar">
+      <button class="nav-back" id="addBack" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="title"><h2 id="addTitle">كارت جديد</h2><p id="addDeckName"></p></div>
+    </div>
+    <div class="body" style="padding-bottom:8px">
+      <div class="seg" id="addSeg">
+        <button class="on" data-mode="one">كارت واحد</button>
+        <button data-mode="paste">لصق دفعة</button>
+      </div>
+      <div id="modeOne">
+        <div class="lbl-row"><span>الوجه</span><span class="count" id="frontCount"></span></div>
+        <textarea class="big-area" id="inFront" placeholder="السؤال أو الكلمة…" rows="3"></textarea>
+        <div class="lbl-row"><span>الظهر</span></div>
+        <textarea class="big-area" id="inBack" placeholder="الإجابة…" rows="3"></textarea>
+        <button class="hint-toggle" id="hintToggle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          تلميح اختياري
+        </button>
+        <div id="hintWrap" style="display:none">
+          <textarea class="big-area" id="inHint" placeholder="تلميح صغير يساعدك تفتكر" rows="2" style="min-height:70px"></textarea>
+        </div>
+      </div>
+      <div id="modePaste" style="display:none">
+        <div class="lbl-row"><span>كل سطر كارت لوحده</span><span class="count" id="pasteCount">0 كارت</span></div>
+        <textarea class="big-area" id="inPaste" rows="9" placeholder="السؤال | الجواب&#10;السؤال التاني | الجواب التاني"></textarea>
+        <div class="paste-help">كل سطر: السؤال، وبعده الشرطة الرأسية <code>|</code>، وبعدها الجواب. أي سطر مفيهوش <code>|</code> هيتخطى.</div>
+        <div class="preview" id="pastePreview"></div>
+      </div>
+    </div>
+    <div class="add-wrap">
+      <div class="add-actions">
+        <button class="btn primary" id="btnSaveAdd">حفظ وكمان واحد</button>
+        <button class="btn" id="btnSaveBack">حفظ ورجوع</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= REVIEW ================= -->
+  <section class="screen" id="scrReview">
+    <div class="rev-top">
+      <button class="x" id="revClose" aria-label="خروج">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="pbar"><i id="revBar" style="width:0%"></i></div>
+      <div class="cnt" id="revCount">0 / 0</div>
+    </div>
+    <div class="card-stage">
+      <div class="flash" id="flash">
+        <div class="face front">
+          <div class="tag" id="revDeckTag"></div>
+          <div class="txt" id="revFront"></div>
+          <button class="hint-pill" id="revHintBtn" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/></svg>
+            تلميح
+          </button>
+          <div class="tap-hint">دوس على الكارت تشوف الجواب</div>
+        </div>
+        <div class="face back">
+          <div class="tag">الجواب</div>
+          <div class="txt" id="revBack"></div>
+        </div>
+      </div>
+    </div>
+    <div class="rev-hint" id="revHintRow"></div>
+    <div class="grades" id="grades">
+      <button class="grade g0" data-g="0" disabled><b>أعد</b><span>—</span></button>
+      <button class="grade g3" data-g="3" disabled><b>صعب</b><span>—</span></button>
+      <button class="grade g4" data-g="4" disabled><b>كويس</b><span>—</span></button>
+      <button class="grade g5" data-g="5" disabled><b>سهل</b><span>—</span></button>
+    </div>
+  </section>
+
+  <!-- ================= DONE ================= -->
+  <section class="screen" id="scrDone">
+    <div class="done-wrap">
+      <div class="done-ring">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+      </div>
+      <h2 id="doneTitle">خلصت</h2>
+      <p id="doneMsg"></p>
+      <div class="done-stats">
+        <div><b id="doneCards">0</b><span>كارت</span></div>
+        <div><b id="doneRet">0%</b><span>استرجاع</span></div>
+        <div><b id="doneStreak">0</b><span>يوم ورا بعض</span></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="doneAgain">كمّل مراجعة</button>
+        <button class="btn ghost" id="doneHome">رجوع للمجموعات</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STATS ================= -->
+  <section class="screen" id="scrStats">
+    <div class="sub-bar">
+      <button class="nav-back" id="statsBack" aria-label="رجوع">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <div class="title"><h2>الإحصائيات</h2><p id="statsSub"></p></div>
+    </div>
+    <div class="body">
+      <div class="stat-grid">
+        <div class="stat"><b id="stDue">0</b><span>مستحق النهاردة</span></div>
+        <div class="stat"><b id="stStreak">0</b><span>أيام ورا بعض</span></div>
+        <div class="stat"><b id="stRet">0%</b><span>نسبة الاسترجاع</span></div>
+        <div class="stat"><b id="stReviews">0</b><span>مراجعة كلها</span></div>
+        <div class="stat wide">
+          <b id="stToday">0</b><span>مراجعة النهاردة</span>
+          <div class="strip" id="strip"></div>
+          <div class="strip-lbl"><span>قبل ١٤ يوم</span><span>النهاردة</span></div>
+        </div>
+      </div>
+      <div class="section-head"><h2>كل مجموعة لوحدها</h2><span id="statsDeckCount"></span></div>
+      <div id="deckStats"></div>
+      <div class="credit">الجدولة على طريقة SM-2: كل ما تفتكر الكارت، بيبعد أكتر.<br>كل حاجة محفوظة على تليفونك بس.</div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ================= SHEETS ================= -->
+<div class="scrim" id="scrim"></div>
+
+<div class="sheet" id="sheetDeck">
+  <div class="grip"></div>
+  <h3 id="sheetDeckTitle">مجموعة جديدة</h3>
+  <div class="field">
+    <label for="deckNameInput">اسم المجموعة</label>
+    <input class="input" id="deckNameInput" placeholder="مثلاً: نحو — المحاضرة ٦" maxlength="60" autocomplete="off">
+  </div>
+  <button class="btn primary" id="deckSheetSave">إنشاء</button>
+</div>
+
+<div class="sheet" id="sheetDeckMenu">
+  <div class="grip"></div>
+  <h3 id="deckMenuTitle">خيارات</h3>
+  <button class="btn" id="menuRename" style="margin-bottom:10px">تعديل الاسم</button>
+  <button class="btn" id="menuAddCards" style="margin-bottom:10px">إضافة كروت</button>
+  <button class="btn danger" id="menuDelete">حذف المجموعة</button>
+</div>
+
+<div class="sheet" id="sheetSettings">
+  <div class="grip"></div>
+  <h3>الإعدادات</h3>
+  <div class="opt">
+    <div><div class="lbl">الحد اليومي للكروت الجديدة</div><div class="desc">أقصى عدد كروت جديدة تبدأها في اليوم</div></div>
+    <div class="stepper">
+      <button id="dlMinus" aria-label="أقل">−</button>
+      <b id="dlVal">20</b>
+      <button id="dlPlus" aria-label="أكتر">+</button>
+    </div>
+  </div>
+  <div class="opt">
+    <div><div class="lbl">حجم الخط</div><div class="desc">حجم النص في الشاشات</div></div>
+    <div class="size-btns" id="sizeBtns">
+      <button data-s="0.92">أ</button>
+      <button data-s="1" class="on">أ</button>
+      <button data-s="1.1">أ</button>
+    </div>
+  </div>
+  <div class="opt">
+    <div><div class="lbl">مسح كل حاجة</div><div class="desc">بيحذف المجموعات والكروت والتقدم</div></div>
+    <button class="btn danger" id="btnReset" style="width:auto;height:44px;padding:0 16px;font-size:.82rem">مسح</button>
+  </div>
+  <div class="credit">كروت · نسخة أولى<br>شغال أوفلاين، مفيش حساب ومفيش نت.</div>
+</div>
+
+<div class="sheet" id="sheetConfirm">
+  <div class="grip"></div>
+  <h3 id="confirmTitle">متأكد؟</h3>
+  <p id="confirmDesc" style="font-size:.85rem;color:var(--muted);margin:-6px 0 18px;line-height:1.7"></p>
+  <div class="btn-row">
+    <button class="btn" id="confirmNo">لا</button>
+    <button class="btn danger" id="confirmYes">أيوه</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   كروت — spaced repetition flashcards
+   state · scheduling · rendering
+   ============================================================ */
+
+var KEY='kartaty.v1';
+var CARD_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:40px;height:40px"><rect x="3" y="5" width="13" height="16" rx="2.5"/><path d="M8 3h9a2.5 2.5 0 0 1 2.5 2.5v13"/><path d="M6.5 10.5h6M6.5 14h4"/></svg>';
+var DAY=86400000, MIN=60000;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function uid(){ return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function clamp(n,a,b){ return Math.max(a,Math.min(b,n)); }
+
+/* ---------------- dates ---------------- */
+function dayKey(ts){
+  var d=new Date(ts==null?Date.now():ts);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function startOfDay(ts){ var d=new Date(ts==null?Date.now():ts); d.setHours(0,0,0,0); return d.getTime(); }
+
+/* ---------------- state ---------------- */
+function blank(){ return {v:1,decks:[],cards:[],log:[],settings:{daily:20,size:1}}; }
+
+var S=blank();
+
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(!raw) return blank();
+    var d=JSON.parse(raw);
+    if(!d||!Array.isArray(d.decks)||!Array.isArray(d.cards)) return blank();
+    d.log=Array.isArray(d.log)?d.log:[];
+    d.settings=Object.assign({daily:20,size:1},d.settings||{});
+    d.settings.daily=clamp(parseInt(d.settings.daily,10)||20,5,200);
+    d.settings.size=Number(d.settings.size)||1;
+    return d;
+  }catch(e){ return blank(); }
+}
+function save(){
+  try{ localStorage.setItem(KEY,JSON.stringify(S)); }
+  catch(e){ toast('مش قادر أحفظ — مساحة التخزين مليانة'); }
+}
+
+/* ---------------- lookups ---------------- */
+function deckById(id){ for(var i=0;i<S.decks.length;i++) if(S.decks[i].id===id) return S.decks[i]; return null; }
+function cardById(id){ for(var i=0;i<S.cards.length;i++) if(S.cards[i].id===id) return S.cards[i]; return null; }
+function deckCards(id){ return S.cards.filter(function(c){ return c.deckId===id; }); }
+
+/* ---------------- scheduling (SM-2 with Anki-ish learning steps) ----------------
+   grades: 0 = أعد, 3 = صعب, 4 = كويس, 5 = سهل
+   ------------------------------------------------------------------ */
+function computeNext(card,grade){
+  var now=Date.now();
+  var ease=Number(card.ease)||2.5;
+  var reps=Number(card.reps)||0;
+  var ivl=Number(card.interval)||0;
+  var lapses=Number(card.lapses)||0;
+  var interval=ivl, due=now;
+
+  if(grade===0){
+    ease=Math.max(1.3,ease-0.20);
+    reps=0; interval=0; lapses=lapses+1;
+    due=now+10*MIN;                       /* تشوفه تاني في نفس الجلسة */
+  } else if(grade===3){
+    ease=Math.max(1.3,ease-0.15);
+    reps=reps+1;
+    interval = reps<=1 ? 1 : Math.max(1,Math.round((ivl||1)*1.2));
+    due=now+interval*DAY;
+  } else if(grade===4){
+    reps=reps+1;
+    interval = reps===1 ? 2 : reps===2 ? 3 : Math.max(1,Math.round((ivl||1)*ease));
+    due=now+interval*DAY;
+  } else {
+    ease=Math.min(3.2,ease+0.15);
+    reps=reps+1;
+    interval = reps===1 ? 4 : reps===2 ? 8 : Math.max(1,Math.round((ivl||1)*ease*1.3));
+    due=now+interval*DAY;
+  }
+  return {ease:Math.round(ease*1000)/1000, reps:reps, interval:interval, due:due, lapses:lapses};
+}
+
+function fmtDays(d){
+  d=Math.round(d);
+  if(d<=0) return 'دلوقتي';
+  if(d===1) return 'يوم';
+  if(d===2) return 'يومين';
+  if(d<=10) return d+' أيام';
+  if(d<30) return d+' يوم';
+  var m=Math.round(d/30);
+  if(m<=1) return 'شهر';
+  if(m===2) return 'شهرين';
+  if(m<12) return m+' شهور';
+  var y=Math.round(d/365);
+  return y===1 ? 'سنة' : y+' سنين';
+}
+function dueLabel(next){
+  if(next.interval<1) return '10 دقايق';
+  return fmtDays(next.interval);
+}
+function cardState(c){
+  if(!c.reps) return {cls:'new',txt:'جديد'};
+  if(c.due<=Date.now()) return {cls:'due',txt:'مستحق'};
+  var d=(c.due-Date.now())/DAY;
+  if(d<1) return {cls:'',txt:'بعد ساعات'};
+  return {cls:'',txt:'بعد '+fmtDays(d)};
+}
+
+/* ---------------- queues ---------------- */
+function newAllowance(){
+  var t=startOfDay();
+  var used=S.cards.filter(function(c){ return c.intro && startOfDay(c.intro)===t; }).length;
+  return Math.max(0,S.settings.daily-used);
+}
+function dueCards(deckId){
+  var now=Date.now();
+  return S.cards.filter(function(c){ return c.deckId===deckId && c.reps>0 && c.due<=now; })
+                .sort(function(a,b){ return a.due-b.due; });
+}
+function newCards(deckId,allow){
+  if(allow<=0) return [];
+  return S.cards.filter(function(c){ return c.deckId===deckId && !c.reps; })
+                .sort(function(a,b){ return (a.created||0)-(b.created||0); })
+                .slice(0,allow);
+}
+function deckCounts(deckId){
+  var allow=newAllowance();
+  /* الجديد بيتوزع على المجموعات بالترتيب */
+  var idx=S.decks.findIndex(function(d){ return d.id===deckId; });
+  var a=allow;
+  for(var i=0;i<idx;i++){ a-=newCards(S.decks[i].id,a).length; }
+  var nw=newCards(deckId,a).length;
+  return {due:dueCards(deckId).length, fresh:nw, total:deckCards(deckId).length};
+}
+function allRemaining(){
+  var allow=newAllowance(), total=0;
+  S.decks.forEach(function(d){
+    total+=dueCards(d.id).length;
+    var n=newCards(d.id,allow).length;
+    total+=n; allow-=n;
+  });
+  return total;
+}
+function reviewedToday(){
+  var t=startOfDay();
+  return S.log.filter(function(e){ return e.t>=t; }).length;
+}
+function cardsToday(){
+  var t=startOfDay(), seen={}, n=0;
+  S.log.forEach(function(e){ if(e.t>=t && !seen[e.cardId]){ seen[e.cardId]=1; n++; } });
+  return n;
+}
+function pctHTML(n){ return '<span dir="ltr" style="display:inline-block">'+n+'%</span>'; }
+
+/* ---------------- stats helpers ---------------- */
+function streak(){
+  var days={};
+  S.log.forEach(function(e){ days[dayKey(e.t)]=1; });
+  var t=startOfDay();
+  if(!days[dayKey(t)]){ t-=DAY; if(!days[dayKey(t)]) return 0; }
+  var n=0;
+  while(days[dayKey(t)]){ n++; t-=DAY; }
+  return n;
+}
+function retention(list){
+  var good=0;
+  for(var i=0;i<list.length;i++) if(list[i].g>=3) good++;
+  return list.length ? Math.round(good*100/list.length) : 0;
+}
+function deckLog(deckId){ return S.log.filter(function(e){ return e.deckId===deckId; }); }
+
+/* ---------------- toast ---------------- */
+var toastT=null;
+function toast(msg){
+  var el=$('toast'); el.textContent=msg; el.classList.add('on');
+  clearTimeout(toastT); toastT=setTimeout(function(){ el.classList.remove('on'); },2200);
+}
+
+/* ---------------- screens & sheets ---------------- */
+var current='scrHome';
+function show(id){
+  ['scrHome','scrDeck','scrAdd','scrReview','scrDone','scrStats'].forEach(function(s){
+    $(s).classList.toggle('on',s===id);
+  });
+  current=id;
+  var b=document.querySelector('#'+id+' .body'); if(b) b.scrollTop=0;
+}
+function openSheet(id){
+  $('scrim').classList.add('on');
+  ['sheetDeck','sheetDeckMenu','sheetSettings','sheetConfirm'].forEach(function(s){ $(s).classList.toggle('on',s===id); });
+}
+function closeSheets(){
+  $('scrim').classList.remove('on');
+  ['sheetDeck','sheetDeckMenu','sheetSettings','sheetConfirm'].forEach(function(s){ $(s).classList.remove('on'); });
+}
+
+/* ---------------- confirm ---------------- */
+var confirmCb=null;
+function askConfirm(title,desc,cb){
+  $('confirmTitle').textContent=title;
+  $('confirmDesc').textContent=desc;
+  confirmCb=cb; openSheet('sheetConfirm');
+}
+
+/* ============================================================
+   HOME
+   ============================================================ */
+function renderHome(){
+  var left=allRemaining();
+  var done=cardsToday();
+  $('todayNum').textContent=left;
+  $('todayBar').style.width=(left+done>0 ? Math.round(done*100/(done+left)) : 0)+'%';
+  $('todaySub').textContent = left===0
+    ? (done>0 ? 'خلصت اللي وراك النهاردة' : 'لسه مفيش كروت')
+    : (done>0 ? done+' كارت خلصت من إجمالي '+(done+left) : 'مستنيينك');
+
+  var btn=$('btnReviewAll');
+  btn.disabled = left===0;
+  btn.textContent = left===0 ? (done>0 ? 'خلصت النهاردة ✓' : 'ابدأ بإضافة كروت') : 'ابدأ المراجعة';
+
+  $('deckMeta').textContent = S.decks.length ? S.decks.length+' مجموعة' : '';
+
+  var host=$('deckList');
+  if(!S.decks.length){
+    host.innerHTML='<div class="empty"><div class="big">'+CARD_ICON+'</div><p>لسه مفيش مجموعات.<br>اعمل مجموعة واحدة — زي «نحو» أو «مفردات إسباني» — وابدأ تحط كروت.</p></div>';
+    return;
+  }
+  var html='';
+  S.decks.forEach(function(d){
+    var c=deckCounts(d.id);
+    var ret=retention(deckLog(d.id));
+    html+='<button class="deck" data-deck="'+esc(d.id)+'">'+
+      '<span class="dot"></span>'+
+      '<span class="info"><span class="name">'+esc(d.name)+'</span>'+
+        '<span class="meta"><span><b>'+c.total+'</b> كارت</span>'+
+        (c.due?'<span><b>'+c.due+'</b> مستحق</span>':'')+
+        (ret?'<span>استرجاع '+pctHTML(ret)+'</span>':'')+
+        '</span></span>'+
+      '<span class="badge'+(c.due+c.fresh?'':' zero')+'">'+(c.due+c.fresh? (c.due+c.fresh) : '✓')+'</span>'+
+      '</button>';
+  });
+  host.innerHTML=html;
+}
+
+/* ============================================================
+   DECK
+   ============================================================ */
+var openDeckId=null;
+
+function renderDeck(){
+  var d=deckById(openDeckId);
+  if(!d){ show('scrHome'); return; }
+  var c=deckCounts(d.id);
+  var ret=retention(deckLog(d.id));
+  $('deckTitle').textContent=d.name;
+  $('deckSubtitle').innerHTML=c.total+' كارت'+(ret?' · استرجاع '+pctHTML(ret):'');
+  $('dDue').textContent=c.due;
+  $('dNew').textContent=c.fresh;
+  $('dTotal').textContent=c.total;
+
+  var start=$('dStart');
+  var ready=c.due+c.fresh;
+  start.disabled = ready===0;
+  $('dStartLabel').textContent = ready===0 ? 'مفيش حاجة مستحقة' : 'ابدأ المراجعة';
+  $('dStartSub').textContent = ready===0 ? 'ارجع بكرة أو زوّد كروت' : ready+' كارت مستني';
+
+  $('dCardCount').textContent = c.total ? c.total+' كارت' : '';
+  var host=$('cardList');
+  if(!c.total){
+    host.innerHTML='<div class="empty"><div class="big">＋</div><p>المجموعة فاضية.<br>دوس «إضافة كروت» وابدأ.</p></div>';
+    return;
+  }
+  var list=deckCards(d.id).slice().sort(function(a,b){ return (b.created||0)-(a.created||0); });
+  var html='';
+  list.forEach(function(card){
+    var st=cardState(card);
+    html+='<div class="crow" data-card="'+esc(card.id)+'">'+
+      '<div class="t"><div class="f" dir="auto">'+esc(card.front)+'</div>'+
+      '<div class="b" dir="auto">'+esc(card.back)+'</div></div>'+
+      '<span class="st '+st.cls+'">'+st.txt+'</span>'+
+      '<button class="del" data-del="'+esc(card.id)+'" aria-label="حذف">'+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>'+
+      '</button></div>';
+  });
+  host.innerHTML=html;
+}
+
+/* ============================================================
+   ADD CARDS
+   ============================================================ */
+var addDeckId=null, editCardId=null, addMode='one';
+
+function newCard(deckId,front,back,hint,created){
+  return {id:uid(),deckId:deckId,front:front,back:back,hint:hint||'',
+    ease:2.5,interval:0,reps:0,lapses:0,due:0,intro:null,
+    created:created||Date.now(),lastGrade:null,lastReview:null};
+}
+function setAddMode(m){
+  addMode=m;
+  Array.prototype.forEach.call(document.querySelectorAll('#addSeg button'),function(b){
+    b.classList.toggle('on',b.dataset.mode===m);
+  });
+  $('modeOne').style.display = m==='one' ? '' : 'none';
+  $('modePaste').style.display = m==='paste' ? '' : 'none';
+  if(m==='paste') setTimeout(function(){ $('inPaste').focus(); },200);
+}
+function openAdd(deckId,cardId){
+  var d=deckById(deckId); if(!d) return;
+  addDeckId=deckId; editCardId=cardId||null;
+  var c=cardId?cardById(cardId):null;
+  $('addDeckName').textContent=d.name;
+  $('addTitle').textContent=editCardId?'تعديل الكارت':'كارت جديد';
+  $('inFront').value=c?c.front:'';
+  $('inBack').value=c?c.back:'';
+  $('inHint').value=(c&&c.hint)?c.hint:'';
+  $('hintWrap').style.display=(c&&c.hint)?'':'none';
+  $('inPaste').value=''; updatePaste();
+  $('btnSaveAdd').textContent=editCardId?'حفظ التعديل':'حفظ وكمان واحد';
+  $('btnSaveBack').textContent=editCardId?'حفظ ورجوع':'حفظ ورجوع';
+  setAddMode('one');
+  show('scrAdd');
+  setTimeout(function(){ if(!editCardId) $('inFront').focus(); },260);
+}
+function parsePaste(txt){
+  var out=[];
+  String(txt||'').split(/\r?\n/).forEach(function(line){
+    var t=line.trim(); if(!t) return;
+    var i=t.indexOf('|');
+    if(i<0) i=t.indexOf('\t');
+    if(i<0) return;
+    var f=t.slice(0,i).trim(), b=t.slice(i+1).trim();
+    if(!f||!b) return;
+    out.push({front:f,back:b});
+  });
+  return out;
+}
+function updatePaste(){
+  var rows=parsePaste($('inPaste').value);
+  $('pasteCount').textContent=rows.length+' كارت';
+  $('pastePreview').textContent = rows.length ? 'جاهز: '+rows.length+' كارت هيتضافوا' : '';
+}
+function backFromAdd(){
+  editCardId=null;
+  if(openDeckId){ renderDeck(); show('scrDeck'); } else { renderHome(); show('scrHome'); }
+}
+function saveCards(goAgain){
+  var d=deckById(addDeckId); if(!d){ toast('المجموعة مش موجودة'); backFromAdd(); return; }
+
+  if(addMode==='paste' && !editCardId){
+    var rows=parsePaste($('inPaste').value);
+    if(!rows.length){ toast('مفيش سطور بالشكل الصح — لازم «سؤال | جواب»'); return; }
+    var now=Date.now();
+    rows.forEach(function(r,i){ S.cards.push(newCard(d.id,r.front,r.back,'',now+i)); });
+    save();
+    toast('اتضاف '+rows.length+' كارت');
+    if(goAgain){ $('inPaste').value=''; updatePaste(); renderDeck(); }
+    else backFromAdd();
+    return;
+  }
+
+  var f=$('inFront').value.trim(), b=$('inBack').value.trim(), h=$('inHint').value.trim();
+  if(!f||!b){ toast('الوجه والظهر مطلوبين'); return; }
+
+  if(editCardId){
+    var c=cardById(editCardId);
+    if(c){ c.front=f; c.back=b; c.hint=h; }
+    save(); toast('اتحفظ');
+    editCardId=null; backFromAdd(); return;
+  }
+  S.cards.push(newCard(d.id,f,b,h,Date.now()));
+  save(); toast('اتضاف ✓');
+  if(goAgain){
+    $('inFront').value=''; $('inBack').value=''; $('inHint').value='';
+    $('frontCount').textContent='';
+    $('inFront').focus();
+  } else backFromAdd();
+}
+
+/* ============================================================
+   REVIEW
+   ============================================================ */
+var session=null, flipped=false, lastDeckId=null;
+
+function startSession(deckId){
+  var a=newAllowance(), queue=[];
+  var decks = deckId ? [deckById(deckId)] : S.decks.slice();
+  decks.forEach(function(d){
+    if(!d) return;
+    dueCards(d.id).forEach(function(c){ queue.push(c.id); });
+    var nw=newCards(d.id,a); a-=nw.length;
+    nw.forEach(function(c){ queue.push(c.id); });
+  });
+  if(!queue.length){ toast('مفيش حاجة مستحقة دلوقتي'); return; }
+  lastDeckId=deckId||null;
+  session={queue:queue,idx:0,deckId:deckId||null,reviewed:0,good:0,startLen:queue.length,seen:{},cards:0};
+  show('scrReview'); renderReviewCard();
+}
+function renderReviewCard(){
+  if(!session){ show('scrHome'); renderHome(); return; }
+  if(session.idx>=session.queue.length){ finishSession(); return; }
+  var c=cardById(session.queue[session.idx]);
+  if(!c){ session.idx++; renderReviewCard(); return; }
+
+  flipped=false;
+  $('flash').classList.remove('flipped');
+  var d=deckById(c.deckId);
+  $('revDeckTag').textContent=d?d.name:'';
+  $('revFront').textContent=c.front;
+  $('revBack').textContent=c.back;
+
+  var hb=$('revHintBtn');
+  if(c.hint){ hb.style.display='inline-flex'; hb.onclick=function(ev){ ev.stopPropagation(); showHint(c.hint); }; }
+  else { hb.style.display='none'; }
+  $('revHintRow').innerHTML='';
+
+  [0,3,4,5].forEach(function(g){
+    var b=document.querySelector('.grade[data-g="'+g+'"]');
+    if(!b) return;
+    b.querySelector('span').textContent=dueLabel(computeNext(c,g));
+    b.disabled=true;
+  });
+  $('revCount').textContent=(session.idx+1)+' من '+session.queue.length;
+  $('revBar').style.width=Math.round(session.idx*100/session.queue.length)+'%';
+}
+function showHint(h){
+  $('revHintRow').innerHTML='<span class="hint-pill" dir="auto">'+esc(h)+'</span>';
+}
+function flipCard(){
+  if(!session || flipped) return;
+  flipped=true;
+  $('flash').classList.add('flipped');
+  [0,3,4,5].forEach(function(g){
+    var b=document.querySelector('.grade[data-g="'+g+'"]'); if(b) b.disabled=false;
+  });
+}
+function gradeCard(g){
+  if(!session || !flipped) return;
+  var c=cardById(session.queue[session.idx]);
+  if(!c){ session.idx++; renderReviewCard(); return; }
+  var wasNew=!c.reps;
+  var next=computeNext(c,g);
+  c.ease=next.ease; c.reps=next.reps; c.interval=next.interval;
+  c.due=next.due; c.lapses=next.lapses;
+  if(!c.intro) c.intro=Date.now();
+  c.lastGrade=g; c.lastReview=Date.now();
+
+  S.log.push({t:Date.now(),deckId:c.deckId,cardId:c.id,g:g,wasNew:wasNew,ivl:next.interval});
+  if(S.log.length>20000) S.log=S.log.slice(-15000);
+  save();
+
+  session.reviewed++;
+  if(g>=3) session.good++;
+  if(!session.seen[c.id]){ session.seen[c.id]=1; session.cards++; }
+  if(g===0) session.queue.push(c.id);      /* يرجع تاني في نفس الجلسة */
+  session.idx++;
+  renderReviewCard();
+}
+
+/* ============================================================
+   SESSION END
+   ============================================================ */
+function finishSession(){
+  var reviewed=session?session.reviewed:0, good=session?session.good:0, uniq=session?session.cards:0;
+  var left=allRemaining();
+  var ret=reviewed?Math.round(good*100/reviewed):0;
+
+  $('doneCards').textContent=uniq||reviewed;
+  $('doneRet').textContent=ret+'%';
+  $('doneStreak').textContent=streak();
+  $('doneTitle').textContent = reviewed ? 'خلصت الجلسة' : 'مفيش حاجة مستحقة';
+  $('doneMsg').textContent = reviewed
+    ? (ret>=80 ? 'استرجاعك حلو. الكروت اللي فتكّرتها هترجع بعد فترة أطول.'
+               : 'اللي غلطت فيه هيرجع قريب. ده اللي بيخلي الحفظ يثبت.')
+    : 'ارجع بكرة، أو زوّد كروت جديدة.';
+
+  var again=$('doneAgain');
+  if(left>0){ again.style.display='grid'; again.textContent='لسه فيه '+left+' مستحق — كمّل'; }
+  else again.style.display='none';
+
+  session=null; flipped=false;
+  show('scrDone');
+  renderHome();
+}
+
+/* ============================================================
+   STATS
+   ============================================================ */
+function renderStats(){
+  $('stDue').textContent=allRemaining();
+  $('stStreak').textContent=streak();
+  $('stRet').textContent=retention(S.log)+'%';
+  $('stReviews').textContent=S.log.length;
+  $('stToday').textContent=reviewedToday();
+  $('statsSub').textContent=S.decks.length?S.decks.length+' مجموعة · '+S.cards.length+' كارت':'';
+
+  var days=[], i, t0=startOfDay();
+  for(i=13;i>=0;i--){ days.push({key:dayKey(t0-i*DAY),n:0}); }
+  S.log.forEach(function(e){
+    var k=dayKey(e.t);
+    for(var j=0;j<days.length;j++){ if(days[j].key===k){ days[j].n++; break; } }
+  });
+  var max=1;
+  days.forEach(function(d){ if(d.n>max) max=d.n; });
+  var html='';
+  days.forEach(function(d,idx){
+    var h=d.n?Math.max(6,Math.round(d.n*62/max)):0;
+    html+='<div class="col'+(idx===days.length-1?' today':'')+'" title="'+d.n+' مراجعة"><i style="height:'+h+'px"></i></div>';
+  });
+  $('strip').innerHTML=html;
+
+  var host=$('deckStats');
+  $('statsDeckCount').textContent=S.decks.length?S.decks.length+' مجموعة':'';
+  if(!S.decks.length){
+    host.innerHTML='<div class="empty"><p>مفيش مجموعات لسه. اعمل مجموعة وابدأ.</p></div>';
+    return;
+  }
+  var out='';
+  S.decks.forEach(function(d){
+    var c=deckCounts(d.id), lg=deckLog(d.id), r=retention(lg);
+    out+='<div class="drow">'+
+      '<div class="top"><span class="n">'+esc(d.name)+'</span><span class="p">'+(lg.length?r+'%':'—')+'</span></div>'+
+      '<div class="bar"><i style="width:'+(lg.length?r:0)+'%"></i></div>'+
+      '<div class="m"><span>'+c.total+' كارت</span><span>'+c.due+' مستحق</span><span>'+lg.length+' مراجعة</span></div>'+
+      '</div>';
+  });
+  host.innerHTML=out;
+}
+
+/* ============================================================
+   DECK SHEET / MENU
+   ============================================================ */
+var sheetMode='new';
+function openDeckSheet(mode,deck){
+  sheetMode=mode;
+  $('sheetDeckTitle').textContent=mode==='rename'?'تعديل الاسم':'مجموعة جديدة';
+  $('deckSheetSave').textContent=mode==='rename'?'حفظ':'إنشاء';
+  $('deckNameInput').value=mode==='rename'&&deck?deck.name:'';
+  openSheet('sheetDeck');
+  setTimeout(function(){ $('deckNameInput').focus(); },250);
+}
+function submitDeckSheet(){
+  var name=$('deckNameInput').value.trim();
+  if(!name){ toast('اكتب اسم للمجموعة'); return; }
+  if(sheetMode==='rename' && openDeckId){
+    var d=deckById(openDeckId); if(d){ d.name=name; save(); }
+    closeSheets(); renderDeck();
+    return;
+  }
+  var deck={id:uid(),name:name,created:Date.now()};
+  S.decks.push(deck); save();
+  closeSheets();
+  renderHome();
+  toast('اتعملت «'+name+'»');
+  openDeckId=deck.id; renderDeck(); show('scrDeck');
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+function applySize(){
+  var s=Number(S.settings.size)||1;
+  document.documentElement.style.setProperty('--fs',s);
+  Array.prototype.forEach.call(document.querySelectorAll('#sizeBtns button'),function(b){
+    b.classList.toggle('on',Math.abs(Number(b.dataset.s)-s)<0.001);
+  });
+}
+function setDaily(v){
+  S.settings.daily=clamp(v,5,100); save();
+  $('dlVal').textContent=S.settings.daily;
+  renderHome();
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+function bind(){
+  /* home */
+  $('btnNewDeck').addEventListener('click',function(){ openDeckSheet('new'); });
+  $('btnSettings').addEventListener('click',function(){
+    $('dlVal').textContent=S.settings.daily; applySize(); openSheet('sheetSettings');
+  });
+  $('btnStats').addEventListener('click',function(){ renderStats(); show('scrStats'); });
+  $('btnReviewAll').addEventListener('click',function(){ startSession(null); });
+  $('deckList').addEventListener('click',function(ev){
+    var el=ev.target.closest('[data-deck]');
+    if(!el) return;
+    openDeckId=el.getAttribute('data-deck');
+    renderDeck(); show('scrDeck');
+  });
+
+  /* deck */
+  $('deckBack').addEventListener('click',function(){ renderHome(); show('scrHome'); });
+  $('deckMenu').addEventListener('click',function(){
+    var d=deckById(openDeckId); if(!d) return;
+    $('deckMenuTitle').textContent=d.name;
+    openSheet('sheetDeckMenu');
+  });
+  $('dStart').addEventListener('click',function(){ startSession(openDeckId); });
+  $('dAdd').addEventListener('click',function(){ openAdd(openDeckId); });
+  $('dStats').addEventListener('click',function(){ renderStats(); show('scrStats'); });
+  $('menuAddCards').addEventListener('click',function(){ closeSheets(); openAdd(openDeckId); });
+  $('menuRename').addEventListener('click',function(){
+    closeSheets();
+    openDeckSheet('rename',deckById(openDeckId));
+  });
+  $('menuDelete').addEventListener('click',function(){
+    var d=deckById(openDeckId); if(!d) return;
+    closeSheets();
+    var n=deckCards(d.id).length;
+    askConfirm('حذف «'+d.name+'»؟','هيتحذف معاها '+n+' كارت. مفيش رجوع.',function(){
+      S.decks=S.decks.filter(function(x){ return x.id!==d.id; });
+      S.cards=S.cards.filter(function(c){ return c.deckId!==d.id; });
+      S.log=S.log.filter(function(e){ return e.deckId!==d.id; });
+      save(); openDeckId=null; closeSheets(); renderHome(); show('scrHome'); toast('اتحذفت');
+    });
+  });
+  $('cardList').addEventListener('click',function(ev){
+    var del=ev.target.closest('[data-del]');
+    if(del){
+      ev.stopPropagation();
+      var cid=del.getAttribute('data-del');
+      askConfirm('حذف الكارت؟','الكارت ده هيتشال من المجموعة نهائي.',function(){
+        S.cards=S.cards.filter(function(c){ return c.id!==cid; });
+        S.log=S.log.filter(function(e){ return e.cardId!==cid; });
+        save(); closeSheets(); renderDeck(); toast('اتحذف');
+      });
+      return;
+    }
+    var row=ev.target.closest('[data-card]');
+    if(row){ openAdd(openDeckId,row.getAttribute('data-card')); }
+  });
+
+  /* add */
+  $('addBack').addEventListener('click',backFromAdd);
+  $('addSeg').addEventListener('click',function(ev){
+    var b=ev.target.closest('button[data-mode]'); if(b) setAddMode(b.dataset.mode);
+  });
+  $('hintToggle').addEventListener('click',function(){
+    var w=$('hintWrap');
+    w.style.display = w.style.display==='none' ? '' : 'none';
+    if(w.style.display!=='none') setTimeout(function(){ $('inHint').focus(); },120);
+  });
+  $('inPaste').addEventListener('input',updatePaste);
+  $('btnSaveAdd').addEventListener('click',function(){ saveCards(true); });
+  $('btnSaveBack').addEventListener('click',function(){ saveCards(false); });
+
+  /* review */
+  $('flash').addEventListener('click',flipCard);
+  $('grades').addEventListener('click',function(ev){
+    var b=ev.target.closest('.grade');
+    if(!b||b.disabled) return;
+    gradeCard(Number(b.getAttribute('data-g')));
+  });
+  $('revClose').addEventListener('click',function(){
+    var fromDeck = session && session.deckId ? session.deckId : (openDeckId||null);
+    session=null; flipped=false;
+    if(fromDeck && deckById(fromDeck)){ openDeckId=fromDeck; renderDeck(); show('scrDeck'); }
+    else { renderHome(); show('scrHome'); }
+  });
+
+  /* done */
+  $('doneHome').addEventListener('click',function(){ renderHome(); show('scrHome'); });
+  $('doneAgain').addEventListener('click',function(){
+    var target=null;
+    if(lastDeckId && deckById(lastDeckId)){
+      var c=deckCounts(lastDeckId);
+      if(c.due+c.fresh>0) target=lastDeckId;
+    }
+    startSession(target);
+  });
+
+  /* stats */
+  $('statsBack').addEventListener('click',function(){ renderHome(); show('scrHome'); });
+
+  /* sheets */
+  $('scrim').addEventListener('click',closeSheets);
+  $('deckSheetSave').addEventListener('click',submitDeckSheet);
+  $('deckNameInput').addEventListener('keydown',function(ev){
+    if(ev.key==='Enter'){ ev.preventDefault(); submitDeckSheet(); }
+  });
+  $('confirmNo').addEventListener('click',function(){ confirmCb=null; closeSheets(); });
+  $('confirmYes').addEventListener('click',function(){
+    var cb=confirmCb; confirmCb=null; closeSheets();
+    if(cb) cb();
+  });
+
+  /* settings */
+  $('dlMinus').addEventListener('click',function(){ setDaily(S.settings.daily-5); });
+  $('dlPlus').addEventListener('click',function(){ setDaily(S.settings.daily+5); });
+  $('sizeBtns').addEventListener('click',function(ev){
+    var b=ev.target.closest('button[data-s]'); if(!b) return;
+    S.settings.size=Number(b.dataset.s); save(); applySize();
+  });
+  $('btnReset').addEventListener('click',function(){
+    closeSheets();
+    askConfirm('مسح كل حاجة؟','كل المجموعات والكروت والتقدم هيتمسحوا. مفيش رجوع.',function(){
+      S=blank(); save(); applySize(); $('dlVal').textContent=S.settings.daily;
+      openDeckId=null; session=null;
+      renderHome(); show('scrHome'); toast('اتمسح كله');
+    });
+  });
+
+  /* keep counters honest when coming back to the tab */
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible' && current==='scrHome') renderHome();
+  });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+S=load();
+applySize();
+$('dlVal').textContent=S.settings.daily;
+renderHome();
+show('scrHome');
+bind();
+
+/* خطاف بسيط للاختبار الآلي */
+window.__kartaty={
+  get state(){ return S; },
+  remaining:allRemaining,
+  startSession:startSession,
+  flip:flipCard,
+  grade:gradeCard,
+  next:computeNext
+};
+
+})();
+</script>
+</body>
+</html>
