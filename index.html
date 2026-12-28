@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="theme-color" content="#0A0B0F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="كروت">
 <title>كروت — مراجعة بالتكرار المتباعد</title>
 <style>
 :root{
@@ -1338,6 +1341,13 @@ $('dlVal').textContent=S.settings.daily;
 renderHome();
 show('scrHome');
 bind();
+
+/* أوفلاين: كاش الصفحة نفسها عشان تفتح من غير نت */
+if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
 
 /* خطاف بسيط للاختبار الآلي */
 window.__kartaty={
